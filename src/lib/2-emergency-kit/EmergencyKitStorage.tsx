@@ -55,7 +55,8 @@ export default function EmergencyKitStorage(props: Props) {
 					value: emergencyKitStorage,
 					onChange: onStorageLocationChanged,
 					required: true,
-					"aria-invalid": isHighlighted
+					"aria-invalid": isHighlighted,
+					autoComplete: "off"
 				}}
 				state={isHighlighted ? "error" : undefined}
 				stateRelatedMessage={isHighlighted ? t("kit_storage.missing_value") : undefined}

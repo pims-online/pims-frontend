@@ -4,7 +4,6 @@ import { ButtonsGroup } from '@codegouvfr/react-dsfr/ButtonsGroup';
 import { ButtonProps } from '@codegouvfr/react-dsfr/Button';
 
 import { Divider } from '@/components';
-import { useTrackEvents } from '@/providers/analytics';
 
 import { scrollToTop, scrollToUppermostLock } from '../utils';
 import { NavigationLock } from '../types'
@@ -27,7 +26,6 @@ export default function Navigator(props: Props) {
 
 	// ----- Hooks -----
 	const { t } = useTranslation('common');
-	const trackEvent = useTrackEvents();
 
 	// ----- Utils -----
 	const navigatorId = 'pims-layouts__button-navigator';
@@ -35,12 +33,6 @@ export default function Navigator(props: Props) {
 	const setNextCurrentStep = (nextStep: number) => {
 		setCurrentStep(nextStep);
 		scrollToTop();
-		trackEvent({
-			action: 'click',
-			category: 'navigation',
-			label: navigatorId,
-			value: nextStep,
-		});
 	};
 
 	const onClickHandler = () => {

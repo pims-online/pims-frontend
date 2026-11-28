@@ -19,6 +19,7 @@ export default function PimsConfiguration() {
 					placeholder: t('configuration.name.placeholder'),
 					value: pimsTitle,
 					onChange: (e) => setPimsTitle(e.currentTarget.value || undefined),
+					autoComplete: 'off',
 				}}
 				data-fr-analytics-rating
 				id="pims-step-5__input-name"
@@ -29,6 +30,7 @@ export default function PimsConfiguration() {
 				nativeTextAreaProps={{
 					value: pimsComment,
 					onChange: (e) => setPimsComment(e.currentTarget.value || undefined),
+					autoComplete: 'off',
 				}}
 				textArea
 				data-fr-analytics-rating

@@ -22,7 +22,6 @@ export type PimsParams = {
 	gatheringPlace: string|undefined;
 	locale: string;
 	title: string|undefined;
-	screenWidth: number;
 	iodePastilleElegibility: boolean;
 	comment: string|undefined;
 }
@@ -37,7 +36,6 @@ export type SerialisedPimsParams = {
 	gatheringPlace: string|undefined;
 	locale: string;
 	title: string|undefined;
-	screenWidth: number;
 	iodePastilleElegibility: boolean;
 	comment: string|undefined;
 };
@@ -80,7 +78,6 @@ export function serialisePimsParams(params: PimsParams): SerialisedPimsParams {
 		gatheringPlace: params.gatheringPlace,
 		locale: params.locale,
 		title: params.title,
-		screenWidth: params.screenWidth,
 		iodePastilleElegibility: params.iodePastilleElegibility,
 		comment: params.comment,
 	}
@@ -97,7 +94,6 @@ export function deserialisePimsParams(serialisedParams: SerialisedPimsParams): P
 		gatheringPlace: serialisedParams.gatheringPlace,
 		locale: serialisedParams.locale,
 		title: serialisedParams.title,
-		screenWidth: serialisedParams.screenWidth,
 		iodePastilleElegibility: serialisedParams.iodePastilleElegibility,
 		comment: serialisedParams.comment,
 	}
@@ -121,8 +117,21 @@ export const generatePims = async (
 		});
 
 		if (response.ok) {
-			const data = (await response.json()) as ApiResponse;
-			setApiResponse(data);
+			// The body of the response is the PDF itself: it is kept in memory behind an
+			// object URL, which must be revoked once the PDF is no longer needed
+			const blob = await response.blob();
+			// A backend not yet updated answers 200 with JSON: without this check, that
+			// JSON would be offered to the user as pims.pdf
+			if (blob.type !== 'application/pdf') {
+				console.error('The downloaded file is not a PDF');
+				return false;
+			}
+			const fileSizeKo = blob.size / 1024;
+			setApiResponse({
+				pims_url: URL.createObjectURL(blob),
+				file_size_ko: fileSizeKo,
+				file_size_mo: fileSizeKo / 1024,
+			});
 			return true;
 		} else {
 			console.error('Failed to download the file');

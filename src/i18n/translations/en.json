@@ -7,14 +7,11 @@
 		"step_five": "I generate my PIMS"
 	},
 	"header": {
-		"french_government_logo_alt": "French government logo",
 		"service_title": "Individual Safety Plan",
 		"service_tagline": "Ready? Prepared!",
 		"marianne": "Government",
 		"main_page_link": "Home - PIMS Online Procedure",
 		"footer": "The online PIMS is developed by the Directorate General for Civil Security and Crisis Management",
-		"light_theme": "Light theme",
-		"dark_theme": "Dark theme",
 		"select_language": "Select language"
 	},
 	"common": {
@@ -435,7 +432,8 @@
 			"114": "Emergency number for deaf or hard-of-hearing persons: ",
 			"town_hall": "Town Hall: ",
 			"insurance": "Insurance: ",
-			"relatives": "Relatives: "
+			"relatives": "Relatives: ",
+			"others": "Others: "
 		},
 		"inform_section": {
 			"title_strong": "I STAY INFORMED",

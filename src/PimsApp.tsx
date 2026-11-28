@@ -17,16 +17,29 @@ function decodeBase64(base64: string): string {
 
 
 
-function getPimsParams(): PimsParams {
-    // ===== Parse params =====
-    const params = new URLSearchParams(window.location.search);
-    const rawQuerry = params.get("q");
-
-    if (rawQuerry === null) {
-        throw new Error("Missing required param 'q'");
+function getSerialisedPimsParams(): SerialisedPimsParams {
+    // The backend injects the data with an init script, before any script of the page runs
+    if (window.__PIMS_DATA__ !== undefined) {
+        return window.__PIMS_DATA__;
     }
-    
-    const serialisedContent: SerialisedPimsParams = JSON.parse(decodeBase64(rawQuerry))
+
+    // Dev-only fallback (removed from the production build): data put in a URL ends up in server logs
+    if (import.meta.env.DEV) {
+        const params = new URLSearchParams(window.location.search);
+        const rawQuerry = params.get("q");
+
+        if (rawQuerry !== null) {
+            return JSON.parse(decodeBase64(rawQuerry));
+        }
+    }
+
+    throw new Error("Missing PIMS data: 'window.__PIMS_DATA__' is not defined");
+}
+
+
+function getPimsParams(): PimsParams {
+    // ===== Read params =====
+    const serialisedContent: SerialisedPimsParams = getSerialisedPimsParams();
     const content: PimsParams = deserialisePimsParams(serialisedContent);
 
     return content;

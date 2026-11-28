@@ -22,6 +22,7 @@ export default function FinalButton(props: Props) {
 		setRadioFrequencies,
 		setPimsTitle: setPimsFileName,
 		setPimsComment,
+		apiResponse,
 		setApiResponse,
 	} = useContext(AppContext);
 	const onClickReset = () => {
@@ -39,6 +40,10 @@ export default function FinalButton(props: Props) {
 		setRadioFrequencies(APP_CONTEXT_DEFAULT_VALUES.radioFrequencies);
 		setPimsFileName(APP_CONTEXT_DEFAULT_VALUES.pimsTitle);
 		setPimsComment(APP_CONTEXT_DEFAULT_VALUES.pimsComment);
+		// The final screen is being left: release the PDF kept in memory behind the object URL
+		if (apiResponse.pims_url) {
+			URL.revokeObjectURL(apiResponse.pims_url);
+		}
 		setApiResponse(APP_CONTEXT_DEFAULT_VALUES.apiResponse);
 		// 2 - Navigate back to home screen
 		props.navigateToHomeScreen();

@@ -51,11 +51,7 @@ export default function AppContextProvider({
 	);
 	const [apiResponse, setApiResponse] = useState<
 		AppContextValues['apiResponse']
-	>({
-		pims_url: '',
-		file_size_ko: 0,
-		file_size_mo: 0,
-	});
+	>(APP_CONTEXT_DEFAULT_VALUES.apiResponse);
 
 	const appContextValues: AppContextValues = {
 		position,

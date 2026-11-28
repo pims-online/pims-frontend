@@ -11,7 +11,7 @@ type Props = {
 
 export default function PhoneNumbersSection(props: Props) {
     const { numbers } = props;
-    const hasPersonalNumbers = !!(numbers.townHall || numbers.insurance || numbers.relatives);
+    const hasPersonalNumbers = !!(numbers.townHall || numbers.insurance || numbers.relatives || numbers.others);
 
     const { t } = useTranslation("pdf", { keyPrefix: "phone_numbers_section" });
 
@@ -38,6 +38,9 @@ export default function PhoneNumbersSection(props: Props) {
                     }
                     {numbers.relatives &&
                         <li>{t("relatives")}<b>{numbers.relatives}</b></li>
+                    }
+                    {numbers.others &&
+                        <li>{t("others")}<b>{numbers.others}</b></li>
                     }
                 </ul>
             }

@@ -7,14 +7,11 @@
 		"step_five": "Je génère mon PIMS"
 	},
 	"header": {
-		"french_government_logo_alt": "Logo du gouvernement français",
 		"service_title": "Plan Individuel de Mise en Sureté",
 		"service_tagline": "Prêts ? Parés !",
 		"marianne": "Gouvernement",
 		"main_page_link": "Accueil - Téléprocédure PIMS",
 		"footer": "Le PIMS en ligne est développé par la Direction Générale de la Sécurité Civile et de la Gestion des Crises",
-		"light_theme": "Thème clair",
-		"dark_theme": "Thème foncé",
 		"select_language": "Sélectionner la langue"
 	},
 	"common": {
@@ -435,7 +432,8 @@
 			"114": "Numéro d'appel pour les sourds et malentendants : ",
 			"town_hall": "Mairie : ",
 			"insurance": "Assurance : ",
-			"relatives": "Proches : "
+			"relatives": "Proches : ",
+			"others": "Autres : "
 		},
 		"inform_section": {
 			"title_strong": "JE M'INFORME",

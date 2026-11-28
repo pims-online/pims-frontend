@@ -14,8 +14,6 @@ import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js';
  * ├── media
  * │	├── ...
  * │	└── ...
- * ├── js
- * │	└── widget-BcMY7tSa.js
  * └── main-BcMY7tSa.js
  *
  * SVG files are converted into Data URIs by Vite when their size are < 4KB
@@ -48,7 +46,6 @@ export default defineConfig({
 			) {
 				// Inject css in files (outputChunk) matching the following names
 				return (
-					outputChunk.fileName.startsWith('assets/js/widget-') ||
 					outputChunk.fileName.startsWith('assets/main-') ||
 					outputChunk.fileName.startsWith('assets/pims-')
 				);
@@ -70,15 +67,11 @@ export default defineConfig({
 			input: {
 				main: resolve(import.meta.dirname, 'index.html'),
 				pims: resolve(import.meta.dirname, "pims-preview.html"),
-				widget_example: resolve(import.meta.dirname, 'widget_example.html'),
-				widget: resolve(import.meta.dirname, './src/widget.tsx'),
 			},
 			output: {
 				entryFileNames: (assetInfo) => {
 					console.log('Entry : ', assetInfo?.name);
-					return ['widget'].includes(assetInfo.name)
-						? 'assets/js/[name].js'
-						: 'assets/[name]-[hash].js';
+					return 'assets/[name]-[hash].js';
 				},
 				assetFileNames: (assetInfo) => {
 					// Assets are static files (images, svg) greater than 4KB

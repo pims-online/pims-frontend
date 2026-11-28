@@ -23,6 +23,7 @@ export default function FinalizeButton(props: Props) {
 		strimmingObligation,
 		emergencyKitStorage,
 		radioFrequencies,
+		apiResponse,
 		setApiResponse,
 		gatheringPlace,
 		pimsComment,
@@ -53,7 +54,6 @@ export default function FinalizeButton(props: Props) {
 			strimmingObligation,
 			emergencyKitStorage,
 			radioFrequencies,
-			screenWidth: window.innerWidth,
 			gatheringPlace,
 			// The backend answers inb_name: "" for a town outside any nuclear site zone,
 			// so an empty string must count as "not eligible" (a plain truthiness test,
@@ -65,6 +65,11 @@ export default function FinalizeButton(props: Props) {
 		const isSuccess = await generatePims(params, setApiResponse);
 		setIsProcessing(false);
 		if (isSuccess) {
+			// The user came back and generated again: the new PDF has replaced the previous
+			// one in the context, so the previous one can be released from memory
+			if (apiResponse.pims_url) {
+				URL.revokeObjectURL(apiResponse.pims_url);
+			}
 			navigateToFinalScreen();
 		} else {
 			window.alert(t('finalize_button.error_happened'));

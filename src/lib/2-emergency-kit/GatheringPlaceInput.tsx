@@ -23,6 +23,7 @@ export default function GatheringPlaceInput(props: Props) {
 					value: props.gatheringPlace,
 					onChange: (e) => props.setGatheringPlace(e.currentTarget.value || undefined),
 					placeholder: t('gathering_place.placeholder'),
+					autoComplete: 'off',
 				}}
 				data-fr-analytics-rating
 				id="pims-step-1__input-gathering-place"

@@ -7,28 +7,19 @@ import { ConsentBannerAndConsentManagement } from './components/consentManagemen
 
 type Props = {
 	children: React.ReactNode;
-	widgetConfig?: {
-		useWidgetHeader?: boolean;
-		applicationId?: string;
-	};
 };
 
 export default function PageLayout(props: Props) {
-	const isWidget = !!props.widgetConfig;
-	const widgetConfig = props?.widgetConfig || {};
-	const applicationId = widgetConfig?.applicationId || 'pims-application';
-	const useWidgetHeader = !!widgetConfig.useWidgetHeader;
-
 	const { isDark } = useIsDark();
 	return (
 		<div
 			className={clsx('pims__main-layout', isDark ? 'pims-dark' : 'pims-light')}
-			id={applicationId}
+			id="pims-application"
 		>
 			<ConsentBannerAndConsentManagement />
-			<Header isWidget={useWidgetHeader} />
+			<Header />
 			{props.children}
-			{!isWidget && <Footer />}
+			<Footer />
 		</div>
 	);
 }

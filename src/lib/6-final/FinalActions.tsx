@@ -1,6 +1,5 @@
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download } from '@codegouvfr/react-dsfr/Download';
 
 import { AppContext } from '@/providers';
 import { Container } from '@/components';
@@ -17,18 +16,20 @@ export default function FinalActions() {
 	return (
 		<Container>
 			<p>{t('actions.introducer')}</p>
-			<Download
-				details={`PDF - ${size}`}
-				label={t('actions.download')}
-				linkProps={{
-					href: apiResponse.pims_url,
-					// target: '_blank',
-					// rel: 'noopener noreferrer',
-				}}
-				data-fr-analytics-rating
-				id="pims-step-6__download-file"
-				className="fr-mb-6v"
-			/>
+			{/* Same markup as the DSFR Download component, which cannot be used here: it forces
+				download={true}, so the file would be named after the object URL instead of pims.pdf */}
+			<div id="pims-step-6__download-file" className="fr-download fr-mb-6v">
+				<p>
+					<a
+						href={apiResponse.pims_url}
+						download="pims.pdf"
+						className="fr-download__link"
+					>
+						{t('actions.download')}
+						<span className="fr-download__detail">{`PDF - ${size}`}</span>
+					</a>
+				</p>
+			</div>
 		</Container>
 	);
 }

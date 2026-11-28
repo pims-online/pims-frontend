@@ -22,6 +22,9 @@ import {
 import { Position, Risk } from '@/providers/AppContextConfig';
 
 
+// How long the user must have stopped typing before the autocomplete request is sent
+const AUTOCOMPLETE_DELAY_MS = 300;
+
 type Props = {
 	registerNavLock: (name: string, lock?: NavigationLock) => void;
 }
@@ -36,9 +39,7 @@ export default function AddressInput(props: Props) {
 	// ----- State management -----
 
 	// The address typed by the user, may not be valid
-	const searchParams = new URLSearchParams(window.location.search);
-	const addressFromUrl = searchParams.get('address');
-	const [tmpAddress, setTmpAddress] = useState<string>(position?.address || addressFromUrl || '');
+	const [tmpAddress, setTmpAddress] = useState<string>(position?.address || '');
 	// State to manage the results of the query on data.geopf api
 	const [addressFeatureList, setAddressFeatureList] = useState<
 		Array<GeoplateformeApiFeature>|undefined
@@ -54,7 +55,9 @@ export default function AddressInput(props: Props) {
 
 	// ----- Geoplateforme autocomplete -----
 
-	// Every time the address is updated, make a request on data.geopf to update the list
+	// Every time the address is updated, make a request on data.geopf to update the list.
+	// The request only leaves once the user has stopped typing for AUTOCOMPLETE_DELAY_MS,
+	// so that the geocoding service does not receive every intermediate input.
 	useEffect(() => {
 		let cancelled: boolean = false;
 
@@ -72,10 +75,11 @@ export default function AddressInput(props: Props) {
 				setAddressFeatureList(addresses);
 			}
 		}
-		handler()
+		const timeoutId = setTimeout(handler, AUTOCOMPLETE_DELAY_MS);
 
 		function cancel() {
 			cancelled = true;
+			clearTimeout(timeoutId);
 		}
 		return cancel;
 	}, [tmpAddress]);

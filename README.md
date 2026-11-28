@@ -48,32 +48,6 @@ Pour utiliser le build pour faire tourner l'application en local :
 npm run preview
 ```
 
-#### 5 - Tester le widget
-
-Plus de détails sur la partie Widget peuvent être trouvées dans la suite de ce README. Pour faire bref, l'application peut être importée comme un Web Component dans n'importe quelle page html.
-
-Un exemple est disponible à [cet url](https://pims-widget-integration.s3.eu-west-3.amazonaws.com/pims-integration-tutoriel.html).
-
-Cette intégration Widget peut être testée avec le build local (port 4173). Pour ce faire, il suffit d'utiliser de créer un fichier html comme suit :
-
-```html
-<html>
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Client website</title>
-		<script
-			src="http://localhost:4173/assets/js/widget.js"
-			type="module"
-		></script>
-	</head>
-	<body>
-		<pims-dematerialized-widget></pims-dematerialized-widget>
-		<h1>Hello</h1>
-	</body>
-</html>
-```
-
 ### :lock: Contexte juridique
 
 Le PIMS dématérialisé a pour objectif d'être une télé-procédure d'Etat. A cet effet, elle doit respecter différentes contraintes.
@@ -117,8 +91,11 @@ Pour faire un audit, on peut s'aider de la plateforme [Ara](https://ara.numeriqu
 
 #### Production du PDF
 
-Le frontend joue un rôle dans la création du PDF : il met à disposition une page HTML (`/pims-preview.html?q=[args]`) avec le contenu du PDF. Le backend peut ainsi ouvrir cette page et la convertir en PDF. Cette architecture permet une cohérence visuelle entre le site web et le PDF lui-même.  
-Les variables qui permettent de personnaliser le PIMS sont passés en argument dans l'URL (`?q=[B64-encoded JSON  args]`). C'est exactement le contenu JSON de la requête envoyé au backend, encodé en base 64 afin d'être injecté à un URL. Le format du JSON est défini dans [SerialisedPimsParams](src/lib/5-summary/utils.ts:30).
+Le frontend joue un rôle dans la création du PDF : il met à disposition une page HTML (`/pims-preview.html`) avec le contenu du PDF. Le backend peut ainsi ouvrir cette page et la convertir en PDF. Cette architecture permet une cohérence visuelle entre le site web et le PDF lui-même.  
+Les variables qui permettent de personnaliser le PIMS ne passent pas par l'URL (elles finiraient dans les logs des serveurs) : avant de charger la page, le backend les injecte dans `window.__PIMS_DATA__`. C'est exactement le contenu JSON de la requête envoyée au backend, sous la forme d'un objet JavaScript. Son format est défini dans [SerialisedPimsParams](src/lib/5-summary/utils.ts:30).  
+Le PDF est renvoyé directement dans la réponse de la requête `POST /download-pims`, sans être stocké sur le serveur : le site le garde en mémoire le temps de proposer son téléchargement.
+
+En développement uniquement (`npm run dev`), la page accepte aussi ces variables en argument dans l'URL (`/pims-preview.html?q=[B64-encoded JSON args]`), ce qui permet de l'ouvrir à la main dans un navigateur pour régler la mise en page. Ce repli n'existe pas dans le build de production.
 
 #### Internationalization (i18n)
 
@@ -184,18 +161,10 @@ Le backend de PIMS met à disposition une API qui donne la fréquence des statio
 
 Les communes autour des Installations Nucléaires de Base ([INB](https://reglementation-controle.asnr.fr/espace-professionnels/installations-nucleaires/listes-des-installations-nucleaires-de-base)) font l'office de distributions de pastilles d'iode à la population, pour limiter les conséquences sur la santé d'éventuelles radiations. Le backend met à disposition une API pour tester si les habitants d'une commune sont éligible aux pastilles d'iode.
 
-### :tada: Widget as Web Component
+### :construction: Widget (retiré)
 
-Une des ambitions du PIMS dématérialisé est de le généraliser dans la vie professionnelle et associative. Un levier pour cela est d'avoir l'application qui génère le PIMS intégrée dans le site des associations ou entreprises, afin que celles-ci offrent un référentiel à leurs employés sur où aller chercher la ressource.
-
-L'application `pims-frontend` a donc été pensée et conçue pour être un site mais aussi un Web component intégrable dans n'importe quel autre site (cf [Tester le widget](#5---tester-le-widget)).
-
-Pour ce faire :
-
-- le fichier `./src/widget.tsx` utilise `r2wc` pour transformer l'application React en Web Component.
-- pour des évolutions potentielles, où le widget devrait se distinguer du site gouvernemental, un exemple est fait avec le `Header`.
-- le composant `DSFRWrapper` permet d'injecter dans le head du site hébergeur les scripts nécessaires pour utiliser le DSFR.
-- le build de l'application par Vite, dont la stratégie se retrouve dans `vite.config.ts`, permet de générer dans le bundle un script `widget.js` qui exporte le Web component de `./src/widget.tsx` après y avoir injecté le css. C'est ce script qui est récupéré lors de l'incorporation Widget sur un site externe (cf [Tester le widget](#5---tester-le-widget))
+L'application pouvait aussi être intégrée dans le site d'une association ou d'une entreprise, sous la forme d'un widget (Web Component). Ce widget a été retiré : il était rendu directement dans la page hôte, sans isolation, si bien que le site hôte et ses scripts tiers pouvaient lire tout ce que l'utilisateur saisissait (adresse, numéros de téléphone de proches).  
+Il sera refait plus tard avec une intégration isolée. D'ici là, son code reste disponible dans l'historique git.
 
 ### :tokyo_tower: Build de l'application
 
@@ -203,7 +172,7 @@ Le build de l'application par Vite suit la configuration du fichier `vite.config
 
 #### Injection du css
 
-La librairie `cssInjectedByJsPlugin` permet de récupérer tous les fichiers css, de les agréger ensemble, et d'injecter le css final dans les fichiers javascripts "spécifiés". Ces fichiers sont ceux qui vérifient la condition de sortie de la fonction `jsAssetsFilterFunction`. Dans notre cas, le css doit être injecté à la fois dans le fichier unique js qui fait tourner le site (`assets/main-[hash].js`), dans le PDF (`assets/pims-[hash].js`), mais aussi dans le fichier qui contient le widget (le Web component a besoin du css aussi!)(`assets/js/widget.js`).
+La librairie `cssInjectedByJsPlugin` permet de récupérer tous les fichiers css, de les agréger ensemble, et d'injecter le css final dans les fichiers javascripts "spécifiés". Ces fichiers sont ceux qui vérifient la condition de sortie de la fonction `jsAssetsFilterFunction`. Dans notre cas, le css doit être injecté à la fois dans le fichier unique js qui fait tourner le site (`assets/main-[hash].js`) et dans le PDF (`assets/pims-[hash].js`).
 
 Plusieurs sources de css :
 
@@ -214,15 +183,14 @@ Plusieurs sources de css :
 | -------------- | --------------------------------- | --------------------------- |
 | localhost:5173 | Imported in `main.tsx`            |                             |
 | build          | Injected in `assets/main.js`      | Injected from the build cdn |
-| widget         | Injected in `assets/js/widget.js` | Injected from the build cdn |
 
 #### Rollup options du build
 
 Une documentation explicite les différents items : <https://rollupjs.org/configuration-options/>.
 
-`input` : En spécifiant une map, qui relie un nom à un entry point / fichier, les entry points seront séparés dans plusieurs chunks. En spécifiant à la fois `main` et `widget`, on s'assure d'avoir deux chunks séparés pour les deux applications.
+`input` : En spécifiant une map, qui relie un nom à un entry point / fichier, les entry points seront séparés dans plusieurs chunks. En spécifiant à la fois `main` et `pims`, on s'assure d'avoir deux chunks séparés pour le site et pour la page d'aperçu qui sert au PDF.
 
-`output.entryFileNames` : pour le chunk qui porte le nom `widget`, nous le plaçons dans le dossier `assets/js`, et tous les autres iront dans le dossier `assets`.
+`output.entryFileNames` : les chunks d'entrée (`main` et `pims`) sont placés dans le dossier `assets`, avec un hash dans leur nom.
 
 `output.assetFileNames`: on organise de même les fichiers considérés comme assets statiques par Vite : ce sont des images, des svg, à partir d'une certaille, et qui ont besoin d'être optimisées. En bref, les images sont mis dans le dossier `assets/images`, les medias dans le dossier `assets/medias`, et le reste sera placé dans `assets`. Leurs URLs sont gérés par Vite.
 
@@ -241,7 +209,6 @@ Le script de build fait automatiquement une copie de public/dsfr vers dist/dsfr.
 - [Exemple de projets utilisant React DSFR](https://github.com/codegouvfr/react-dsfr?tab=readme-ov-file#use-cases)
 - [react-i18next](https://react.i18next.com/)
 - [RGAA](https://accessibilite.numerique.gouv.fr/)
-- [Le tutoriel qui a inspiré la configuration du Widget en Web component](https://www.linkedin.com/pulse/converting-react-app-appendable-widget-using-web-mike-rahimi-wssnf/)
 - [API Annuaire administration](https://api-lannuaire.service-public.fr/explore/dataset/api-lannuaire-administration/api/)
 - [Vite React](https://vitejs.dev/)
 - [Vite Build rollup options](https://rollupjs.org/configuration-options/)

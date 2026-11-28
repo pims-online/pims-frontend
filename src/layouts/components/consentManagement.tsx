@@ -54,11 +54,9 @@ export const {
 This optional callback is called when the user takes stance on what he accepts and refuses. 
 It gives you the opportunity to perform asynchronous actions before the user can continue to navigate.
 */
-	consentCallback: async ({ finalityConsent, finalityConsent_prev }) => {
-		console.log('This is consent callback : ', {
-			finalityConsent,
-			finalityConsent_prev,
-		});
+	// The callback receives { finalityConsent, finalityConsent_prev }: put them back in the
+	// signature when enabling the code below (left out meanwhile, as nothing reads them)
+	consentCallback: async () => {
 		/*
     The finalityConsent_prev represent the previous consent object.
     If the user is taking stance for the first time, finalityConsent_prev will be undefined.

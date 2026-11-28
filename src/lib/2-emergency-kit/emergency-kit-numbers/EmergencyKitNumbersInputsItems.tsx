@@ -67,7 +67,11 @@ export default function EmergencyKitNumbersInputsItems(props: Props) {
 									return nextKitNumbers;
 								}),
 							required: true,
-							type: "tel"
+							type: "tel",
+							// On a shared computer (town hall, library), the browser must not remember
+							// what was typed and offer it to the next visitor. Not "tel": these numbers
+							// are not the user's own, so RGAA 11.13 does not ask for a purpose here.
+							autoComplete: "off"
 						}}
 						className="fr-ml-1w pims-emergency-kit__input-container"
 						data-fr-analytics-rating

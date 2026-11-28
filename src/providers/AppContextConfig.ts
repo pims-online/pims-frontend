@@ -101,4 +101,9 @@ export const APP_CONTEXT_DEFAULT_VALUES = {
 	iodePastilleEligibility: undefined,
 	pimsTitle: undefined,
 	pimsComment: undefined,
+	apiResponse: {
+		pims_url: '',
+		file_size_ko: 0,
+		file_size_mo: 0,
+	},
 } as AppContextValues;
